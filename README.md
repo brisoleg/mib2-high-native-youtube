@@ -1,0 +1,76 @@
+# MIBTube: native YouTube app for MIB2 High
+
+MIBTube is a native YouTube player for the Volkswagen Discover Pro (MIB2 High, 9.2", 1280x640). It is a QNX program with its own touch interface and it is opened from a tile in the unit's main menu. No phone mirroring is involved: the unit only needs Wi-Fi, for example a phone hotspot.
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/yumiko58185)
+
+| Main menu | Search |
+|---|---|
+| ![MIBTube tile in the main menu](docs/screenshots/menu.png) | ![Search results](docs/screenshots/search.png) |
+| **Channel** | **Player** |
+| ![Channel page](docs/screenshots/channel.png) | ![Player](docs/screenshots/player.png) |
+| **Settings** | |
+| ![Settings](docs/screenshots/settings.png) | |
+
+Screenshots: version 1.0.0 in the [qemu-mhi2](https://github.com/iscle/qemu-mhi2) emulator. The videos are by [Blender Studio](https://studio.blender.org); the player shows *Spring* (CC BY 4.0, Blender Foundation).
+
+## Features
+
+- Search with an on-screen keyboard, topic lists, and lists that keep loading as you scroll
+- Channel pages: tap a channel's picture or name
+- Player with seeking previews, double tap for 10 seconds back or forward, and a mini player
+- Choice of quality, and of the audio track for videos that have several
+- Favourites, history and resume, stored on the unit
+- Optional sign-in with a code on your phone: recommendations, subscriptions and account history. The account is only read; what you watch in the car is not reported to it
+- MP4 files (H.264 + AAC) from the SD card, found through the search
+- English and Ukrainian, following the unit's language or chosen by hand
+- Sound goes through the unit's own audio source switching
+
+## Compatibility
+
+| | |
+|---|---|
+| Firmware | `MHI2_ER_VWG13_P4521` (MU1367) **only**. The installer checks this and stops on anything else |
+| Screen | 1280x640 |
+| Tested in a car | Version 0.5: touch, sound, 720p playback |
+| Tested in the emulator only | Everything added since, including all of 1.0.0's new screens, sign-in and channels |
+
+Never tested on a real unit: the uninstaller, and the safeguard that leaves the tile out after three failed starts.
+
+## Before you install
+
+- This changes files on your unit, at your own risk. A mistake can leave the unit without a working menu.
+- Watch videos only while parked.
+- YouTube is accessed through unofficial interfaces, against its terms of service. It can stop working at any time.
+- The sign-in key is stored unencrypted on the unit. Sign out before selling the car or handing it in for service.
+
+## Getting a package
+
+There is no ready-made download. The menu tile needs one patched factory class, and Volkswagen's code cannot be redistributed here, so the package is built from the firmware you own. See [docs/BUILDING.md](docs/BUILDING.md).
+
+Installing from the SD card is described in [card/sd/README-MIBTube.txt](card/sd/README-MIBTube.txt). You need a green engineering menu that can run scripts from a card (MIB2 Toolbox or M.I.B.), or SSH.
+
+## How it works
+
+| Folder | Content |
+|---|---|
+| `src/` | The program in C: interface (LVGL), player (FFmpeg, software decoding), network, YouTube, account |
+| `hmi/` | The Java side: menu tile, screen switching, audio source, unit language |
+| `unit/` | Scripts that run on the unit: check, try, install, logs, uninstall |
+| `card/` | What else goes on the SD card |
+| `tools/` | Build scripts, tests, and a preview that draws the interface on a PC |
+
+Technical notes: [docs/NOTES.md](docs/NOTES.md).
+
+## Credits
+
+- [mib2h-settings](https://github.com/mib2h/mib2h-settings) (GPL-3.0): the way the menu is extended and the installation scheme
+- [qemu-mhi2](https://github.com/iscle/qemu-mhi2): the emulator that made development possible
+- [LVGL](https://github.com/lvgl/lvgl), [FFmpeg](https://ffmpeg.org), Montserrat, Material Icons, QR Code generator
+- [SmartTube](https://github.com/yuliskov/SmartTube), ThirdTube and switch-newpipe as references for behaviour and design
+
+## License
+
+[GPL-3.0](LICENSE). Third-party parts keep their own licenses, see [licenses/](licenses).
+
+MIBTube is an independent project. It is not affiliated with, or endorsed by, Volkswagen, Google or YouTube. All trademarks belong to their owners.

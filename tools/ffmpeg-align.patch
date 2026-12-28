@@ -1,0 +1,213 @@
+The unit's kernel stops a program that reads or writes a NEON element at an address that is not a multiple of its size.
+These functions of FFmpeg 9.1 did that; now they use smaller elements. Applied by tools/ffmpeg.sh.
+diff -ru a/libavcodec/arm/h264cmc_neon.S b/libavcodec/arm/h264cmc_neon.S
+--- a/libavcodec/arm/h264cmc_neon.S	2026-12-27 17:26:20.609260497 +0200
++++ b/libavcodec/arm/h264cmc_neon.S	2026-12-27 17:26:20.639004796 +0200
+@@ -285,12 +285,16 @@
+         beq             4f
+ 
+         vext.32         d1,  d0,  d1,  #1
+-        vld1.32         {d4[0]},  [r1], r2
++        vld1.8          {d4},     [r1], r2
+ 
+-3:      vld1.32         {d4[1]},  [r1], r2
++3:      vld1.8          {d5},     [r1], r2
++        vtrn.32         d4,  d5
+         vmull.u8        q8,  d4,  d0
+-        vld1.32         {d4[0]},  [r1], r2
+-        vmull.u8        q9,  d4,  d1
++        vrev64.32       d4,  d4
++        vld1.8          {d5},     [r1], r2
++        vtrn.32         d5,  d4
++        vmull.u8        q9,  d5,  d1
++        vmov            d4,  d5
+         vadd.i16        d16, d16, d17
+         vadd.i16        d17, d18, d19
+         pld             [r1]
+@@ -343,8 +347,9 @@
+ 
+         pop             {r4-r7, pc}
+ 
+-5:      vld1.32         {d4[0]},  [r1], r2
+-        vld1.32         {d4[1]},  [r1], r2
++5:      vld1.8          {d4},     [r1], r2
++        vld1.8          {d5},     [r1], r2
++        vtrn.32         d4,  d5
+         vmull.u8        q8,  d4,  d0
+         subs            r3,  r3,  #2
+         pld             [r1]
+@@ -390,10 +395,12 @@
+         vdup.8          d3,  r5
+         vtrn.16         q0,  q1
+ 1:
+-        vld1.32         {d4[0]},  [r1], r2
+-        vld1.32         {d4[1]},  [r1], r2
++        vld1.8          {d4},     [r1], r2
++        vld1.8          {d5},     [r1], r2
++        vtrn.32         d4,  d5
+         vrev64.32       d5,  d4
+-        vld1.32         {d5[1]},  [r1]
++        vld1.8          {d7},     [r1]
++        vtrn.32         d5,  d7
+         vext.8          q3,  q2,  q2,  #1
+         vtrn.16         q2,  q3
+         vmull.u8        q8,  d4,  d0
+@@ -416,13 +423,14 @@
+         pop             {r4-r6, pc}
+ 2:
+   .ifc \type,put
+-        ldrh_post       r5,  r1,  r2
+-        strh_post       r5,  r0,  r2
+-        ldrh_post       r6,  r1,  r2
+-        strh_post       r6,  r0,  r2
++        vld1.8          {d16},     [r1], r2
++        vld1.8          {d17},     [r1], r2
++        vst1.16         {d16[0]}, [r0,:16], r2
++        vst1.16         {d17[0]}, [r0,:16], r2
+   .else
+-        vld1.16         {d16[0]}, [r1], r2
+-        vld1.16         {d16[1]}, [r1], r2
++        vld1.8          {d16},     [r1], r2
++        vld1.8          {d17},     [r1], r2
++        vtrn.16         d16, d17
+         vld1.16         {d18[0]}, [r0,:16], r2
+         vld1.16         {d18[1]}, [r0,:16]
+         sub             r0,  r0,  r2
+diff -ru a/libavcodec/arm/h264dsp_neon.S b/libavcodec/arm/h264dsp_neon.S
+--- a/libavcodec/arm/h264dsp_neon.S	2026-12-27 17:26:20.612055097 +0200
++++ b/libavcodec/arm/h264dsp_neon.S	2026-12-27 17:26:20.639990596 +0200
+@@ -163,22 +163,40 @@
+ 
+         sub             r0,  r0,  r1, lsl #4
+         add             r0,  r0,  #2
+-        vst1.32         {d8[0]},  [r0], r1
+-        vst1.32         {d16[0]}, [r0], r1
+-        vst1.32         {d0[0]},  [r0], r1
+-        vst1.32         {d10[0]}, [r0], r1
+-        vst1.32         {d8[1]},  [r0], r1
+-        vst1.32         {d16[1]}, [r0], r1
+-        vst1.32         {d0[1]},  [r0], r1
+-        vst1.32         {d10[1]}, [r0], r1
+-        vst1.32         {d9[0]},  [r0], r1
+-        vst1.32         {d17[0]}, [r0], r1
+-        vst1.32         {d1[0]},  [r0], r1
+-        vst1.32         {d11[0]}, [r0], r1
+-        vst1.32         {d9[1]},  [r0], r1
+-        vst1.32         {d17[1]}, [r0], r1
+-        vst1.32         {d1[1]},  [r0], r1
+-        vst1.32         {d11[1]}, [r0], r1
++        sub             r1,  r1,  #2
++        vst1.16         {d8[0]}, [r0]!
++        vst1.16         {d8[1]}, [r0], r1
++        vst1.16         {d16[0]}, [r0]!
++        vst1.16         {d16[1]}, [r0], r1
++        vst1.16         {d0[0]}, [r0]!
++        vst1.16         {d0[1]}, [r0], r1
++        vst1.16         {d10[0]}, [r0]!
++        vst1.16         {d10[1]}, [r0], r1
++        vst1.16         {d8[2]}, [r0]!
++        vst1.16         {d8[3]}, [r0], r1
++        vst1.16         {d16[2]}, [r0]!
++        vst1.16         {d16[3]}, [r0], r1
++        vst1.16         {d0[2]}, [r0]!
++        vst1.16         {d0[3]}, [r0], r1
++        vst1.16         {d10[2]}, [r0]!
++        vst1.16         {d10[3]}, [r0], r1
++        vst1.16         {d9[0]}, [r0]!
++        vst1.16         {d9[1]}, [r0], r1
++        vst1.16         {d17[0]}, [r0]!
++        vst1.16         {d17[1]}, [r0], r1
++        vst1.16         {d1[0]}, [r0]!
++        vst1.16         {d1[1]}, [r0], r1
++        vst1.16         {d11[0]}, [r0]!
++        vst1.16         {d11[1]}, [r0], r1
++        vst1.16         {d9[2]}, [r0]!
++        vst1.16         {d9[3]}, [r0], r1
++        vst1.16         {d17[2]}, [r0]!
++        vst1.16         {d17[3]}, [r0], r1
++        vst1.16         {d1[2]}, [r0]!
++        vst1.16         {d1[3]}, [r0], r1
++        vst1.16         {d11[2]}, [r0]!
++        vst1.16         {d11[3]}, [r0], r1
++        add             r1,  r1,  #2
+ 
+         vpop            {d8-d15}
+         bx              lr
+@@ -238,14 +256,24 @@
+ 
+         sub             r0,  r0,  #2
+ h_loop_filter_chroma420:
+-        vld1.32         {d18[0]}, [r0], r1
+-        vld1.32         {d16[0]}, [r0], r1
+-        vld1.32         {d0[0]},  [r0], r1
+-        vld1.32         {d2[0]},  [r0], r1
+-        vld1.32         {d18[1]}, [r0], r1
+-        vld1.32         {d16[1]}, [r0], r1
+-        vld1.32         {d0[1]},  [r0], r1
+-        vld1.32         {d2[1]},  [r0], r1
++        sub             r1,  r1,  #2
++        vld1.16         {d18[0]}, [r0]!
++        vld1.16         {d18[1]}, [r0], r1
++        vld1.16         {d16[0]}, [r0]!
++        vld1.16         {d16[1]}, [r0], r1
++        vld1.16         {d0[0]}, [r0]!
++        vld1.16         {d0[1]}, [r0], r1
++        vld1.16         {d2[0]}, [r0]!
++        vld1.16         {d2[1]}, [r0], r1
++        vld1.16         {d18[2]}, [r0]!
++        vld1.16         {d18[3]}, [r0], r1
++        vld1.16         {d16[2]}, [r0]!
++        vld1.16         {d16[3]}, [r0], r1
++        vld1.16         {d0[2]}, [r0]!
++        vld1.16         {d0[3]}, [r0], r1
++        vld1.16         {d2[2]}, [r0]!
++        vld1.16         {d2[3]}, [r0], r1
++        add             r1,  r1,  #2
+ 
+         vtrn.16         d18, d0
+         vtrn.16         d16, d2
+@@ -260,14 +288,24 @@
+         vtrn.8          d0,  d2
+ 
+         sub             r0,  r0,  r1, lsl #3
+-        vst1.32         {d18[0]}, [r0], r1
+-        vst1.32         {d16[0]}, [r0], r1
+-        vst1.32         {d0[0]},  [r0], r1
+-        vst1.32         {d2[0]},  [r0], r1
+-        vst1.32         {d18[1]}, [r0], r1
+-        vst1.32         {d16[1]}, [r0], r1
+-        vst1.32         {d0[1]},  [r0], r1
+-        vst1.32         {d2[1]},  [r0], r1
++        sub             r1,  r1,  #2
++        vst1.16         {d18[0]}, [r0]!
++        vst1.16         {d18[1]}, [r0], r1
++        vst1.16         {d16[0]}, [r0]!
++        vst1.16         {d16[1]}, [r0], r1
++        vst1.16         {d0[0]}, [r0]!
++        vst1.16         {d0[1]}, [r0], r1
++        vst1.16         {d2[0]}, [r0]!
++        vst1.16         {d2[1]}, [r0], r1
++        vst1.16         {d18[2]}, [r0]!
++        vst1.16         {d18[3]}, [r0], r1
++        vst1.16         {d16[2]}, [r0]!
++        vst1.16         {d16[3]}, [r0], r1
++        vst1.16         {d0[2]}, [r0]!
++        vst1.16         {d0[3]}, [r0], r1
++        vst1.16         {d2[2]}, [r0]!
++        vst1.16         {d2[3]}, [r0], r1
++        add             r1,  r1,  #2
+ 
+         bx              lr
+ endfunc
+diff -ru a/libavcodec/arm/h264pred_neon.S b/libavcodec/arm/h264pred_neon.S
+--- a/libavcodec/arm/h264pred_neon.S	2026-12-27 17:26:20.614820797 +0200
++++ b/libavcodec/arm/h264pred_neon.S	2026-12-27 17:26:20.640102396 +0200
+@@ -195,7 +195,7 @@
+         sub             r3,  r0,  r1
+         add             r2,  r3,  #4
+         sub             r3,  r3,  #1
+-        vld1.32         {d0[0]},  [r3]
++        vld1.8          {d0},     [r3]
+         vld1.32         {d2[0]},  [r2,:32], r1
+         ldcol.8         d0,  r3,  r1,  4,  hi=1
+         add             r3,  r3,  r1

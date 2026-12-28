@@ -1,0 +1,40 @@
+###########################################################################################
+# Green Engineering Menu page of MIBTube: Main -> MIBTube. Card in SD slot 1.
+# Each entry runs a script from the card. The form is from mib2h-settings (GPL-3.0).
+###########################################################################################
+screen MIBTube Main
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "MIBTube 1.0.0: YouTube and MP4 from the card"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Card in SD slot 1. Park, engine on or charger connected."
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Wait for the OK line. Restart the unit after 3 and 5."
+    poll    0
+
+script
+    value   sys 1 0x0100 "/fs/sda0/mibtube/check.sh"
+    label   "1. Check only (changes nothing)"
+
+script
+    value   sys 1 0x0100 "/fs/sda0/mibtube/try.sh"
+    label   "2. Try for a minute, without installing"
+
+script
+    value   sys 1 0x0100 "/fs/sda0/mibtube/install.sh"
+    label   "3. Install"
+
+script
+    value   sys 1 0x0100 "/fs/sda0/mibtube/logs.sh"
+    label   "4. Save logs to the card"
+
+script
+    value   sys 1 0x0100 "/fs/sda0/mibtube/uninstall.sh"
+    label   "5. Uninstall"

@@ -1,0 +1,2 @@
+ca.crt: the certificate authorities https trusts, from Debian ca-certificates (the list of Mozilla), MPL 2.0,
+https://www.mozilla.org/MPL/2.0/
