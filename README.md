@@ -32,8 +32,8 @@ Screenshots: version 1.0.0 in the [qemu-mhi2](https://github.com/iscle/qemu-mhi2
 |---|---|
 | Firmware | `MHI2_ER_VWG13_P4521` (MU1367) **only**. The installer checks this and stops on anything else |
 | Screen | 1280x640 |
-| Tested in a car | Version 0.5: touch, sound, 720p playback |
-| Tested in the emulator only | Everything added since, including all of 1.0.0's new screens, sign-in and channels |
+| Tested in a car | 1.0.0 with the touch relay: touch, sound, sign-in, 720p playback (about 8 % of the frames were left out; 480p, tried with 0.5, lost almost none) |
+| Not confirmed in a car yet | The lighter 720p decoding, 720p60, channel pages, the mini player, a phone call during a video |
 
 Never tested on a real unit: the uninstaller, and the safeguard that leaves the tile out after three failed starts.
 
