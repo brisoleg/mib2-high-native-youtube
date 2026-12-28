@@ -348,10 +348,10 @@ static int next_frame(struct stream *s, AVFrame *frame, int *serial)
         if (number != *serial) { avcodec_flush_buffers(s->codec); *serial = number; if (!packet) continue; }
         if (!packet && r == AVERROR_EOF) return 0;
         if (s == &m.video) {
-            /* 720p, or far behind: leave out the smoothing of blocks, the unit has no time for it; later the frames nobody
-             * refers to. These also on the way from the last key frame to the place of a seek: nobody sees them */
+            /* 720p: no smoothing of blocks in B frames, the unit has no time for it. In the others it stays: what is left out
+             * there adds up until the next key frame. Far behind: none at all, later without the frames nobody refers to. These also on the way from the last key frame to the place of a seek: nobody sees them */
             int before = packet && packet->pts != AV_NOPTS_VALUE && frame_time(packet->pts) < discard - 40;
-            s->codec->skip_loop_filter = m.late > 5 || s->codec->height > 540 ? AVDISCARD_ALL : AVDISCARD_DEFAULT;
+            s->codec->skip_loop_filter = m.late > 5 ? AVDISCARD_ALL : s->codec->height > 540 ? AVDISCARD_BIDIR : AVDISCARD_DEFAULT;
             s->codec->skip_frame = m.late > 30 || before ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;
         }
         avcodec_send_packet(s->codec, packet);              /* a damaged packet is skipped; none = drain */

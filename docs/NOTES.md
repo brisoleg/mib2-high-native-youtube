@@ -14,7 +14,7 @@ What was learned about the unit (`MHI2_ER_VWG13_P4521`, MU1367) and why things a
 - The sound is the clock and the picture follows it.
 - FFmpeg decodes in software. The unit's kernel does not allow unaligned NEON reads (SIGBUS), hence `tools/ffmpeg-align.patch`.
 - The unit's `memalign` damages memory for alignments up to 4 bytes, see `src/memalign.c`.
-- 720p takes about 2.2 of the four cores and leaves no reserve: in the car about 8 % of the frames were left out. Above 540 lines the smoothing of blocks (loop filter) is therefore always off. What that brings has not been measured in the car yet.
+- 720p takes about 2.2 of the four cores and leaves no reserve: in the car about 8 % of the frames were left out. Above 540 lines the smoothing of blocks (loop filter) is therefore left out in B frames. Without it in all frames only 0.1 % were lost, but the errors added up and were visible.
 - Decoder threads run at priority 10. At 13 they starved services of the unit (`src/priority.h`).
 - Sound: the program asks the HMI (`hmi/src/Sound.java`), which switches the audio source, then `src/sound.c` writes to `libnvaudio.so`. When the program closes, the previous source gets the sound back.
 
