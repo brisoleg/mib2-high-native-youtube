@@ -7,13 +7,14 @@ What was learned about the unit (`MHI2_ER_VWG13_P4521`, MU1367) and why things a
 - The program opens its own window on displayable 43, the number of the factory video player. The display manager only shows numbers it knows.
 - LVGL draws with the CPU (NEON) into memory and the frame is shown as one texture. `glDrawTextureNV` is used where the driver has it, otherwise a small shader. The emulator only has the second way.
 - While a video plays the interface is transparent and laid over the picture. Whether the driver can blend is checked at the start (`blending:` in the log); if it cannot, the controls stand on black bars.
-- Touches come from the factory service `DSIKeyPanel`, next to the HMI (`src/touch.c`).
+- Touches: the HMI listens to the factory service `DSIKeyPanel` and hands them to the program on 127.0.0.1:21402 (`hmi/src/TouchRelay.java`, `src/touch.c`). The program cannot ask the service itself: on a real unit its RCC port is closed.
 
 ## Player
 
 - The sound is the clock and the picture follows it.
 - FFmpeg decodes in software. The unit's kernel does not allow unaligned NEON reads (SIGBUS), hence `tools/ffmpeg-align.patch`.
 - The unit's `memalign` damages memory for alignments up to 4 bytes, see `src/memalign.c`.
+- 720p takes about 2.2 of the four cores and leaves no reserve: in the car about 8 % of the frames were left out. Above 540 lines the smoothing of blocks (loop filter) is therefore always off. What that brings has not been measured in the car yet.
 - Decoder threads run at priority 10. At 13 they starved services of the unit (`src/priority.h`).
 - Sound: the program asks the HMI (`hmi/src/Sound.java`), which switches the audio source, then `src/sound.c` writes to `libnvaudio.so`. When the program closes, the previous source gets the sound back.
 

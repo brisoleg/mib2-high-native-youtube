@@ -1,7 +1,7 @@
 MIBTube 1.0.0 for MHI2_ER_VWG13_P4521 (MU1367), screen 1280x640
 
-NOTE: version 0.5 has run in a car. Everything newer, including 1.0.0, has only
-run in an emulator. You install at your own risk. Keep this card: the
+NOTE: 1.0.0 has run in one car, not everything in it has been tried there.
+You install at your own risk. Keep this card: the
 uninstaller and a copy of lsd.sh are on it.
 
 UPDATING FROM AN OLDER VERSION

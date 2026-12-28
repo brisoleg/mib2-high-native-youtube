@@ -1,9 +1,9 @@
 /*
- * Touch input: a second client of the unit's own DSIKeyPanel service, next to
- * the HMI. The service lives on the RCC side (10.0.0.16) and speaks the ESO
+ * Touch input: from hmi/src/TouchRelay.java on 127.0.0.1, which passes on what
+ * the HMI gets from the unit's DSIKeyPanel service. On a real unit nothing
+ * listens on the RCC's port (10.0.0.16), only in the emulator. It speaks the ESO
  * comm protocol: 4-byte big-endian length, then a message whose first byte is
  * its kind. The exchange below repeats what the P4521 HMI sends.
- * Verified against the emulator's RCC peer only, not against a real RCC.
  */
 #include "qnx.h"
 #include "touch.h"
@@ -38,7 +38,7 @@ int touch_open(void)
     int (*p_connect)(int, const void *, u32) = lib ? dlsym(lib, "connect") : 0;
     p_recv = lib ? dlsym(lib, "recv") : 0; p_send = lib ? dlsym(lib, "send") : 0;
     if (!p_socket || !p_connect || !p_recv || !p_send) return -1;
-    static const unsigned char rcc[16] = {16, 2, 21402 >> 8, 21402 & 255, 10, 0, 0, 16};
+    static const unsigned char rcc[16] = {16, 2, 21402 >> 8, 21402 & 255, 127, 0, 0, 1};
     sock = p_socket(2, 1, 0);
     if (sock < 0 || p_connect(sock, rcc, sizeof rcc)) { LOG("touch: cannot reach the key panel service\n"); return -1; }
     fcntl(sock, 4, 2 | 0x80);                       /* F_SETFL, O_RDWR | O_NONBLOCK */

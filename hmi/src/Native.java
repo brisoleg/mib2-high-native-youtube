@@ -47,6 +47,7 @@ final class Native {
     private static void work(String script) {
         try {
             UiLog.log("NATIVE_START");
+            TouchRelay.start();
             Process process = Runtime.getRuntime().exec(new String[] {"/bin/sh", script},
                 new String[] {PATH, "MIBTUBE_LANGUAGE=".concat(language())});
             process.getErrorStream().close();       // start.sh writes the log to a file
@@ -55,6 +56,7 @@ final class Native {
         } catch (Throwable error) {
             UiLog.log("NATIVE_FAILED", error);
         }
+        TouchRelay.stop();
         ended();
         Screens.backToHome();
     }

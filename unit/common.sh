@@ -42,7 +42,8 @@ checks() {
     for f in $(sed -n 's/.*Xbootclasspath\/p:\([^" ;]*\).*/\1/p' $SH | grep -v MIBTubeMenu); do say "note: another mod is loaded: $f"; done
     for f in $LSD/jars/*.jar; do
         case $f in */MIBTubeMenu.jar) continue ;; esac
-        if grep -q 'mib/view/internal/AbstractViewHandler.class' $f 2>/dev/null; then fail "$f replaces the same factory class"; fi
+        # awk, not grep: the unit's grep stops at the first zero byte of a jar and never finds the name
+        if awk '/mib\/view\/internal\/AbstractViewHandler.class/ { n = 1 } END { exit !n }' $f 2>/dev/null; then fail "$f replaces the same factory class"; fi
     done
     for f in /eso/bin/apps/dmdt /eso/lib/libdisplayinit.so; do [ -f $f ] || fail "no $f"; done
     [ -d /mnt/ota ] || fail "no /mnt/ota"
