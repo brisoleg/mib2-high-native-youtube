@@ -30,12 +30,26 @@ Screenshots: version 1.0.0 in the [qemu-mhi2](https://github.com/iscle/qemu-mhi2
 
 | | |
 |---|---|
-| Firmware | `MHI2_ER_VWG13_P4521` (MU1367) **only**. The installer checks this and stops on anything else |
+| Firmware | `MHI2_ER_VWG13_P4521` (MU1367) **only**. The installer checks this and stops on anything else. [Tell me yours](#your-firmware-is-not-supported-yet) |
 | Screen | 1280x640 |
 | Tested in a car | 1.0.0 with the touch relay: touch, sound, sign-in, 720p playback (about 8 % of the frames were left out; 480p, tried with 0.5, lost almost none) |
 | Not confirmed in a car yet | The lighter 720p decoding, 720p60, channel pages, the mini player, a phone call during a video |
 
 Never tested on a real unit: the uninstaller, and the safeguard that leaves the tile out after three failed starts.
+
+## Your firmware is not supported yet?
+
+MIBTube runs on one firmware so far, and I would like to adapt it to others. **[Open an issue with your firmware](https://github.com/brisoleg/mib2-high-native-youtube/issues/new?title=Firmware%3A%20MHI2_...%20/%20MU...&body=%2A%2AFirmware%20%28train%29%3A%2A%2A%20MHI2_%0A%2A%2AMU%20version%3A%2A%2A%0A%2A%2ACar%2C%20model%20year%3A%2A%2A%0A%2A%2AScreen%20size%20or%20resolution%3A%2A%2A%0A%2A%2AUnit%20part%20number%3A%2A%2A%0A%2A%2AToolbox%2C%20M.I.B.%20or%20SSH%20on%20the%20unit%3A%2A%2A%20yes%20/%20no%0A%2A%2ACan%20you%20test%20builds%3A%2A%2A%20yes%20/%20no%0A)**, the questions are already filled in:
+
+- Firmware train, for example `MHI2_ER_VWG13_P4521`, and MU version, for example `1367`
+- Car and model year
+- Screen size or resolution
+- Part number of the unit
+- Whether you have MIB2 Toolbox, M.I.B. or SSH on it, and whether you could test builds
+
+If your firmware already has an issue, add a comment there, so that I can see which ones are wanted most. Other brands with MIB2 High (Harman, `MHI2_...`) are welcome too. MIB2 Standard is a different system and cannot run MIBTube.
+
+Please do not attach firmware files or dumps, and leave out your VIN. I cannot promise that every version will work.
 
 ## Before you install
 
