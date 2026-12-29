@@ -49,8 +49,6 @@ MIBTube runs on one firmware so far, and I would like to adapt it to others. **[
 
 If your firmware already has an issue, add a comment there, so that I can see which ones are wanted most. Other brands with MIB2 High (Harman, `MHI2_...`) are welcome too. MIB2 Standard is a different system and cannot run MIBTube.
 
-Please do not attach firmware files or dumps, and leave out your VIN. I cannot promise that every version will work.
-
 ## Before you install
 
 - This changes files on your unit, at your own risk. A mistake can leave the unit without a working menu.
