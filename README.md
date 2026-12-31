@@ -30,16 +30,25 @@ Screenshots: version 1.0.0 in the [qemu-mhi2](https://github.com/iscle/qemu-mhi2
 
 | | |
 |---|---|
-| Firmware | `MHI2_ER_VWG13_P4521` (MU1367) **only**. The installer checks this and stops on anything else. [Tell me yours](#your-firmware-is-not-supported-yet) |
+| Firmware | Only the ones listed below. The installer checks the HMI version (`H29.319.75`) and stops on anything else. [Tell me yours](#your-firmware-is-not-supported-yet) |
 | Screen | 1280x640 |
 | Tested in a car | 1.0.0 with the touch relay: touch, sound, sign-in, 720p playback (about 8 % of the frames were left out; 480p, tried with 0.5, lost almost none) |
 | Not confirmed in a car yet | The lighter 720p decoding, 720p60, channel pages, the mini player, a phone call during a video |
+
+### Tested firmware
+
+| Firmware | MU | In a car | In the emulator |
+|---|---|---|---|
+| `MHI2_ER_VWG13_P4521` | 1367 | Yes | Yes |
+| `MHI2_ER_VWG13_K4525_1` | 1367 | Not yet | Yes: installation, menu tile, touch, video list, playback with sound |
+
+The main unit software of the tested K4525_1 package (AIO, 2023-03-18) is identical to that of P4521, so the same MIBTube package fits both.
 
 Never tested on a real unit: the uninstaller, and the safeguard that leaves the tile out after three failed starts.
 
 ## Your firmware is not supported yet?
 
-MIBTube runs on one firmware so far, and I would like to adapt it to others. **[Open an issue with your firmware](https://github.com/brisoleg/mib2-high-native-youtube/issues/new?title=Firmware%3A%20MHI2_...%20/%20MU...&body=%2A%2AFirmware%20%28train%29%3A%2A%2A%20MHI2_%0A%2A%2AMU%20version%3A%2A%2A%0A%2A%2ACar%2C%20model%20year%3A%2A%2A%0A%2A%2AScreen%20size%20or%20resolution%3A%2A%2A%0A%2A%2AUnit%20part%20number%3A%2A%2A%0A%2A%2AToolbox%2C%20M.I.B.%20or%20SSH%20on%20the%20unit%3A%2A%2A%20yes%20/%20no%0A%2A%2ACan%20you%20test%20builds%3A%2A%2A%20yes%20/%20no%0A)**, the questions are already filled in:
+MIBTube runs on [two firmware versions](#tested-firmware) so far, and I would like to adapt it to others. **[Open an issue with your firmware](https://github.com/brisoleg/mib2-high-native-youtube/issues/new?title=Firmware%3A%20MHI2_...%20/%20MU...&body=%2A%2AFirmware%20%28train%29%3A%2A%2A%20MHI2_%0A%2A%2AMU%20version%3A%2A%2A%0A%2A%2ACar%2C%20model%20year%3A%2A%2A%0A%2A%2AScreen%20size%20or%20resolution%3A%2A%2A%0A%2A%2AUnit%20part%20number%3A%2A%2A%0A%2A%2AToolbox%2C%20M.I.B.%20or%20SSH%20on%20the%20unit%3A%2A%2A%20yes%20/%20no%0A%2A%2ACan%20you%20test%20builds%3A%2A%2A%20yes%20/%20no%0A)**, the questions are already filled in:
 
 - Firmware train, for example `MHI2_ER_VWG13_P4521`, and MU version, for example `1367`
 - Car and model year
@@ -83,6 +92,14 @@ Technical notes: [docs/NOTES.md](docs/NOTES.md).
 
 ## License
 
-[GPL-3.0](LICENSE). Third-party parts keep their own licenses, see [licenses/](licenses).
+**Commercial distribution of MIBTube is strictly prohibited.** Do not sell it, do not include it in paid packages, firmware or services, and do not charge for installing it. Personal, noncommercial use, changes and free sharing are welcome.
+
+| Part | License |
+|---|---|
+| The program and everything not listed below | [PolyForm Noncommercial 1.0.0](LICENSE), noncommercial use only |
+| `hmi/` and `unit/` (menu tile and installer) | [GPL-3.0](hmi/LICENSE), because they build on other GPL-3.0 projects |
+| Libraries, fonts, icons | Their own licenses, see [licenses/](licenses) |
+
+If someone sold you MIBTube, ask for your money back. For a commercial license, [open an issue](https://github.com/brisoleg/mib2-high-native-youtube/issues).
 
 MIBTube is an independent project. It is not affiliated with, or endorsed by, Volkswagen, Google or YouTube. All trademarks belong to their owners.
